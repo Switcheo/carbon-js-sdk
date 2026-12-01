@@ -16,6 +16,7 @@ export class WithdrawalModule extends BaseModule {
       sender: wallet.bech32Address,
       usd: params.usd.dp(0, BigNumber.ROUND_FLOOR).toString(10),
       recipient: params.recipient,
+      ibcDenom: params.ibcDenom ?? "",
     });
 
     return await wallet.sendTx(
@@ -71,6 +72,8 @@ export class WithdrawalModule extends BaseModule {
 
 export namespace WithdrawalModule {
   export interface WithdrawParams {
+    /** Optional IBC voucher denom; empty uses the USDC exit. */
+    ibcDenom?: string;
     usd: BigNumber;
     recipient: string;
   }

@@ -156,3 +156,17 @@ test("rebalanceWithdrawal sends the sender's own in-kind draw, floored to base u
   assert.deepEqual(AminoTypesMap.toAmino(sent.msg), sample.amino);
   assert.equal(Buffer.from(registry.encode(sent.msg)).toString("base64"), sample.proto);
 });
+
+test("withdraw includes the selected IBC voucher in the wallet message", async () => {
+  let sent;
+  const withdrawal = new WithdrawalModule({ getConnectedWallet: () => ({
+    bech32Address: "swth1user",
+    sendTx: async (msg) => { sent = msg; return "tx"; },
+  }) });
+  await withdrawal.withdraw({ usd: new BigNumber("10000000000000000000"), recipient: "cosmos1recipient", ibcDenom: "ibc/ABC" });
+  assert.equal(sent.value.ibcDenom, "ibc/ABC");
+  assert.equal(AminoTypesMap.toAmino(sent).value.ibc_denom, "ibc/ABC");
+  await withdrawal.withdraw({ usd: new BigNumber(10), recipient: "0xrecipient" });
+  assert.equal(sent.value.ibcDenom, "");
+  assert.equal(AminoTypesMap.toAmino(sent).value.ibc_denom, undefined);
+});

@@ -17179,6 +17179,10 @@
       {
         "name": "min_withdrawal_usd",
         "type": "string"
+      },
+      {
+        "name": "ibc_channels",
+        "type": "string[]"
       }
     ],
     "Exit": [
@@ -17193,10 +17197,6 @@
       {
         "name": "connection_id",
         "type": "string"
-      },
-      {
-        "name": "enabled",
-        "type": "bool"
       },
       {
         "name": "relay_fee",
@@ -17268,6 +17268,18 @@
       {
         "name": "previous_nonces",
         "type": "uint64[]"
+      },
+      {
+        "name": "ibc_channel",
+        "type": "string"
+      },
+      {
+        "name": "ibc_sequence",
+        "type": "uint64"
+      },
+      {
+        "name": "ibc_packet_commitment",
+        "type": "uint8[]"
       }
     ],
     "UnclaimedDeposit": [
@@ -17428,6 +17440,14 @@
       {
         "name": "usd",
         "type": "string"
+      },
+      {
+        "name": "ibc_denom",
+        "type": "string"
+      },
+      {
+        "name": "recipient",
+        "type": "string"
       }
     ],
     "QueryQuoteResponse": [
@@ -17573,6 +17593,10 @@
       {
         "name": "recipient",
         "type": "string"
+      },
+      {
+        "name": "ibc_denom",
+        "type": "string"
       }
     ],
     "MsgWithdrawResponse": [
@@ -17622,10 +17646,6 @@
     "MsgUpdateTeamListResponse": [],
     "ExitUpdate": [
       {
-        "name": "enabled",
-        "type": "bool"
-      },
-      {
         "name": "relay_fee",
         "type": "string"
       }
@@ -17667,6 +17687,14 @@
       {
         "name": "min_withdrawal_usd",
         "type": "string"
+      },
+      {
+        "name": "add_ibc_channels",
+        "type": "string[]"
+      },
+      {
+        "name": "remove_ibc_channels",
+        "type": "string[]"
       }
     ],
     "MsgUpdateControlsResponse": [],

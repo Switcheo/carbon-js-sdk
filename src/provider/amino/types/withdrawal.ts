@@ -9,6 +9,7 @@ const WithdrawalAmino: TypeUtils.SimpleMap<AminoConverter> = {
     sender: AminoField.str,
     usd: AminoField.int,
     recipient: AminoField.str,
+    ibcDenom: AminoField.str,
   }),
   [CarbonTx.Types.MsgRetryTicket]: generateFieldAminoType("withdrawal/RetryTicket", {
     sender: AminoField.str,
@@ -25,7 +26,6 @@ const WithdrawalAmino: TypeUtils.SimpleMap<AminoConverter> = {
     userWithdrawalsEnabled: AminoField.optionalBool,
     rebalancingEnabled: AminoField.optionalBool,
     exit: AminoField.optionalMessage({
-      enabled: AminoField.optionalBool,
       relayFee: AminoField.optionalInt,
     }),
     stockWarningUsd: AminoField.optionalDec,
@@ -33,6 +33,8 @@ const WithdrawalAmino: TypeUtils.SimpleMap<AminoConverter> = {
     addDepositDenoms: AminoField.strs,
     removeDepositDenoms: AminoField.strs,
     minWithdrawalUsd: AminoField.optionalInt,
+    addIbcChannels: AminoField.strs,
+    removeIbcChannels: AminoField.strs,
   }),
   [CarbonTx.Types.MsgRebalanceWithdrawal]: generateFieldAminoType("withdrawal/RebalanceWithdrawal", {
     sender: AminoField.str,

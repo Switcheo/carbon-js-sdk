@@ -1,5 +1,5 @@
 {
-  "source": "carbon f4793b0a3 (v2.85.0) x/withdrawal/types: legacy amino codec, x/tx SIGN_MODE_LEGACY_AMINO_JSON handler, ethermint eip712",
+  "source": "carbon 23769264f (23769264f) x/withdrawal/types: legacy amino codec, x/tx SIGN_MODE_LEGACY_AMINO_JSON handler, ethermint eip712",
   "chain_id": "carbon_9790-1",
   "account_number": "12",
   "sequence": "3",
@@ -39,6 +39,23 @@
       "ledger_sign_bytes": "{\"account_number\":\"12\",\"chain_id\":\"carbon_9790-1\",\"fee\":{\"amount\":[],\"gas\":\"2000000\"},\"memo\":\"\",\"msgs\":[{\"type\":\"withdrawal/Withdraw\",\"value\":{\"recipient\":\"0x5A0b54D5dc17e0AadC383d2db43B0a0D3E029c4c\",\"sender\":\"swth1qnufjmd8vwm6j6d3q28wxqr4d8408f34km04vt\",\"usd\":\"123456789012345678901234567890123456\"}}],\"sequence\":\"3\",\"timeout_height\":\"91234567\"}",
       "metamask_eip712_hash": "0x56364cdd47162e01e9a6b0b0f685f4a1668ed7d1fa37b65f3d99883a168eed0e",
       "legacy_eip712_hash": "0x3426ab26849e5d11d5e8c9053950581583a5107e0f6ceee6414e758759b2c7b0"
+    },
+    {
+      "name": "withdraw_ibc",
+      "type_url": "/Switcheo.carbon.withdrawal.MsgWithdraw",
+      "proto": "Citzd3RoMXFudWZqbWQ4dndtNmo2ZDNxMjh3eHFyNGQ4NDA4ZjM0a20wNHZ0EhQxMDAwMDAwMDAwMDAwMDAwMDAwMBoQY29zbW9zMXJlY2lwaWVudCIHaWJjL0FCQw==",
+      "amino": {
+        "type": "withdrawal/Withdraw",
+        "value": {
+          "ibc_denom": "ibc/ABC",
+          "recipient": "cosmos1recipient",
+          "sender": "swth1qnufjmd8vwm6j6d3q28wxqr4d8408f34km04vt",
+          "usd": "10000000000000000000"
+        }
+      },
+      "ledger_sign_bytes": "{\"account_number\":\"12\",\"chain_id\":\"carbon_9790-1\",\"fee\":{\"amount\":[],\"gas\":\"2000000\"},\"memo\":\"\",\"msgs\":[{\"type\":\"withdrawal/Withdraw\",\"value\":{\"ibc_denom\":\"ibc/ABC\",\"recipient\":\"cosmos1recipient\",\"sender\":\"swth1qnufjmd8vwm6j6d3q28wxqr4d8408f34km04vt\",\"usd\":\"10000000000000000000\"}}],\"sequence\":\"3\",\"timeout_height\":\"91234567\"}",
+      "metamask_eip712_hash": "0xa571dc578daabc57ce54aba03a705502f88a2481099a25eaf9cf6ebf7f6d3d01",
+      "legacy_eip712_hash": "0x9e145e37bd6bb29e06788a96f6440f617bc2a635d4e4fc8aaceeabec62db93fa"
     },
     {
       "name": "withdraw_unset_usd",
@@ -128,16 +145,18 @@
     {
       "name": "update_controls_all",
       "type_url": "/Switcheo.carbon.withdrawal.MsgUpdateControls",
-      "proto": "Citzd3RoMXNnNnA5NTAyZWRuZTJjM3F1NWVmdDhjcHEzc3JxNDdnajllemRnEgIIARoAIg0KAggBEgcxNTAwMDAwKhgyNTAwMDA1MDAwMDAwMDAwMDAwMDAwMDAyADotYnJkZy9hZjg4ZDA2NWU3N2M4Y2MyMjM5MzI3YzVlZGIzYTQzMjI2OGU1ODMxQi1icmRnL2ZkMDg2YmM3Y2Q1YzQ4MWRjYzljODVlYmU0NzhhMWMwYjY5ZmNiYjlKFDEwMDAwMDAwMDAwMDAwMDAwMDAw",
+      "proto": "Citzd3RoMXNnNnA5NTAyZWRuZTJjM3F1NWVmdDhjcHEzc3JxNDdnajllemRnEgIIARoAIgkSBzE1MDAwMDAqGDI1MDAwMDUwMDAwMDAwMDAwMDAwMDAwMDIAOi1icmRnL2FmODhkMDY1ZTc3YzhjYzIyMzkzMjdjNWVkYjNhNDMyMjY4ZTU4MzFCLWJyZGcvZmQwODZiYzdjZDVjNDgxZGNjOWM4NWViZTQ3OGExYzBiNjlmY2JiOUoUMTAwMDAwMDAwMDAwMDAwMDAwMDBSCWNoYW5uZWwtM1oKY2hhbm5lbC0zMA==",
       "amino": {
         "type": "withdrawal/UpdateControls",
         "value": {
           "add_deposit_denoms": [
             "brdg/af88d065e77c8cc2239327c5edb3a432268e5831"
           ],
+          "add_ibc_channels": [
+            "channel-3"
+          ],
           "creator": "swth1sg6p9502edne2c3qu5eft8cpq3srq47gj9ezdg",
           "exit": {
-            "enabled": true,
             "relay_fee": "1500000"
           },
           "min_withdrawal_usd": "10000000000000000000",
@@ -146,12 +165,15 @@
           "remove_deposit_denoms": [
             "brdg/fd086bc7cd5c481dcc9c85ebe478a1c0b69fcbb9"
           ],
+          "remove_ibc_channels": [
+            "channel-30"
+          ],
           "stock_warning_usd": "250000.500000000000000000",
           "user_withdrawals_enabled": true
         }
       },
-      "ledger_sign_bytes": "{\"account_number\":\"12\",\"chain_id\":\"carbon_9790-1\",\"fee\":{\"amount\":[],\"gas\":\"2000000\"},\"memo\":\"\",\"msgs\":[{\"type\":\"withdrawal/UpdateControls\",\"value\":{\"add_deposit_denoms\":[\"brdg/af88d065e77c8cc2239327c5edb3a432268e5831\"],\"creator\":\"swth1sg6p9502edne2c3qu5eft8cpq3srq47gj9ezdg\",\"exit\":{\"enabled\":{\"value\":true},\"relay_fee\":\"1500000\"},\"min_withdrawal_usd\":\"10000000000000000000\",\"paused\":{},\"rebalancing_enabled\":{},\"remove_deposit_denoms\":[\"brdg/fd086bc7cd5c481dcc9c85ebe478a1c0b69fcbb9\"],\"stock_warning_usd\":\"250000500000000000000000\",\"user_withdrawals_enabled\":{\"value\":true}}}],\"sequence\":\"3\",\"timeout_height\":\"91234567\"}",
-      "legacy_eip712_hash": "0x3bb1f1ff57e724536b2e3b277f377fd4b23ac6c8c101b316c6d6a228b486891b"
+      "ledger_sign_bytes": "{\"account_number\":\"12\",\"chain_id\":\"carbon_9790-1\",\"fee\":{\"amount\":[],\"gas\":\"2000000\"},\"memo\":\"\",\"msgs\":[{\"type\":\"withdrawal/UpdateControls\",\"value\":{\"add_deposit_denoms\":[\"brdg/af88d065e77c8cc2239327c5edb3a432268e5831\"],\"add_ibc_channels\":[\"channel-3\"],\"creator\":\"swth1sg6p9502edne2c3qu5eft8cpq3srq47gj9ezdg\",\"exit\":{\"relay_fee\":\"1500000\"},\"min_withdrawal_usd\":\"10000000000000000000\",\"paused\":{},\"rebalancing_enabled\":{},\"remove_deposit_denoms\":[\"brdg/fd086bc7cd5c481dcc9c85ebe478a1c0b69fcbb9\"],\"remove_ibc_channels\":[\"channel-30\"],\"stock_warning_usd\":\"250000500000000000000000\",\"user_withdrawals_enabled\":{\"value\":true}}}],\"sequence\":\"3\",\"timeout_height\":\"91234567\"}",
+      "legacy_eip712_hash": "0x8fcd01595db6f5cbb95710946088df350c0d528d9e158ce24f27356a244955b6"
     },
     {
       "name": "update_controls_pause_only",
