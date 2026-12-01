@@ -17892,6 +17892,10 @@ export const EIP712Types: Record<string, Record<string, EIP712FieldDefinition[]>
       {
         "name": "min_withdrawal_usd",
         "type": "string"
+      },
+      {
+        "name": "ibc_channels",
+        "type": "string[]"
       }
     ],
     "Exit": [
@@ -17906,10 +17910,6 @@ export const EIP712Types: Record<string, Record<string, EIP712FieldDefinition[]>
       {
         "name": "connection_id",
         "type": "string"
-      },
-      {
-        "name": "enabled",
-        "type": "bool"
       },
       {
         "name": "relay_fee",
@@ -17981,6 +17981,18 @@ export const EIP712Types: Record<string, Record<string, EIP712FieldDefinition[]>
       {
         "name": "previous_nonces",
         "type": "uint64[]"
+      },
+      {
+        "name": "ibc_channel",
+        "type": "string"
+      },
+      {
+        "name": "ibc_sequence",
+        "type": "uint64"
+      },
+      {
+        "name": "ibc_packet_commitment",
+        "type": "uint8[]"
       }
     ],
     "UnclaimedDeposit": [
@@ -18141,6 +18153,14 @@ export const EIP712Types: Record<string, Record<string, EIP712FieldDefinition[]>
       {
         "name": "usd",
         "type": "string"
+      },
+      {
+        "name": "ibc_denom",
+        "type": "string"
+      },
+      {
+        "name": "recipient",
+        "type": "string"
       }
     ],
     "QueryQuoteResponse": [
@@ -18286,6 +18306,10 @@ export const EIP712Types: Record<string, Record<string, EIP712FieldDefinition[]>
       {
         "name": "recipient",
         "type": "string"
+      },
+      {
+        "name": "ibc_denom",
+        "type": "string"
       }
     ],
     "MsgWithdrawResponse": [
@@ -18335,10 +18359,6 @@ export const EIP712Types: Record<string, Record<string, EIP712FieldDefinition[]>
     "MsgUpdateTeamListResponse": [],
     "ExitUpdate": [
       {
-        "name": "enabled",
-        "type": "bool"
-      },
-      {
         "name": "relay_fee",
         "type": "string"
       }
@@ -18380,6 +18400,14 @@ export const EIP712Types: Record<string, Record<string, EIP712FieldDefinition[]>
       {
         "name": "min_withdrawal_usd",
         "type": "string"
+      },
+      {
+        "name": "add_ibc_channels",
+        "type": "string[]"
+      },
+      {
+        "name": "remove_ibc_channels",
+        "type": "string[]"
       }
     ],
     "MsgUpdateControlsResponse": [],

@@ -42,6 +42,9 @@ export interface QueryUnclaimedDepositsResponse {
 
 export interface QueryQuoteRequest {
   usd: string;
+  /** Optional IBC exit. A recipient on that route is required when set. */
+  ibcDenom: string;
+  recipient: string;
 }
 
 export interface QueryQuoteResponse {
@@ -49,7 +52,10 @@ export interface QueryQuoteResponse {
   /** paid before the relay fee, and the fee, in the exit denom's base units */
   paid: string;
   fee: string;
-  /** the USD the balance is debited, 18 decimals: the value paid, which rounding may leave below what was asked */
+  /**
+   * the USD the balance is debited, 18 decimals: the value paid, which rounding
+   * may leave below what was asked
+   */
   usd: string;
   priceExit: string;
 }
@@ -491,13 +497,19 @@ export const QueryUnclaimedDepositsResponse = {
 };
 
 function createBaseQueryQuoteRequest(): QueryQuoteRequest {
-  return { usd: "" };
+  return { usd: "", ibcDenom: "", recipient: "" };
 }
 
 export const QueryQuoteRequest = {
   encode(message: QueryQuoteRequest, writer: _m0.Writer = _m0.Writer.create()): _m0.Writer {
     if (message.usd !== "") {
       writer.uint32(10).string(message.usd);
+    }
+    if (message.ibcDenom !== "") {
+      writer.uint32(18).string(message.ibcDenom);
+    }
+    if (message.recipient !== "") {
+      writer.uint32(26).string(message.recipient);
     }
     return writer;
   },
@@ -516,6 +528,20 @@ export const QueryQuoteRequest = {
 
           message.usd = reader.string();
           continue;
+        case 2:
+          if (tag !== 18) {
+            break;
+          }
+
+          message.ibcDenom = reader.string();
+          continue;
+        case 3:
+          if (tag !== 26) {
+            break;
+          }
+
+          message.recipient = reader.string();
+          continue;
       }
       if ((tag & 7) === 4 || tag === 0) {
         break;
@@ -526,12 +552,18 @@ export const QueryQuoteRequest = {
   },
 
   fromJSON(object: any): QueryQuoteRequest {
-    return { usd: isSet(object.usd) ? String(object.usd) : "" };
+    return {
+      usd: isSet(object.usd) ? String(object.usd) : "",
+      ibcDenom: isSet(object.ibcDenom) ? String(object.ibcDenom) : "",
+      recipient: isSet(object.recipient) ? String(object.recipient) : "",
+    };
   },
 
   toJSON(message: QueryQuoteRequest): unknown {
     const obj: any = {};
     message.usd !== undefined && (obj.usd = message.usd);
+    message.ibcDenom !== undefined && (obj.ibcDenom = message.ibcDenom);
+    message.recipient !== undefined && (obj.recipient = message.recipient);
     return obj;
   },
 
@@ -542,6 +574,8 @@ export const QueryQuoteRequest = {
   fromPartial(object: DeepPartial<QueryQuoteRequest>): QueryQuoteRequest {
     const message = createBaseQueryQuoteRequest();
     message.usd = object.usd ?? "";
+    message.ibcDenom = object.ibcDenom ?? "";
+    message.recipient = object.recipient ?? "";
     return message;
   },
 };
@@ -1617,7 +1651,10 @@ export const QueryCoverageResponse = {
 
 /** Query defines the gRPC querier service. */
 export interface Query {
-  /** Params returns the module's switches: the team list, the enable flags, the exits. */
+  /**
+   * Params returns the module's switches: the team list, the enable flags, the
+   * exits.
+   */
   Params(request: QueryParamsRequest): Promise<QueryParamsResponse>;
   /** Snapshot returns the snapshot step's summary. */
   Snapshot(request: QuerySnapshotRequest): Promise<QuerySnapshotResponse>;
@@ -1633,15 +1670,24 @@ export interface Query {
   Ticket(request: QueryTicketRequest): Promise<QueryTicketResponse>;
   /** Tickets lists an address's withdrawals, paginated, oldest first. */
   Tickets(request: QueryTicketsRequest): Promise<QueryTicketsResponse>;
-  /** UnclaimedDeposits lists the stray Axelar deposits, resolved or not, paginated. */
+  /**
+   * UnclaimedDeposits lists the stray Axelar deposits, resolved or not,
+   * paginated.
+   */
   UnclaimedDeposits(request: QueryUnclaimedDepositsRequest): Promise<QueryUnclaimedDepositsResponse>;
   /** UnclaimedDeposit is one stray deposit by id. */
   UnclaimedDeposit(request: QueryUnclaimedDepositRequest): Promise<QueryUnclaimedDepositResponse>;
-  /** UnclaimedDepositsByReceiver lists the stray deposits addressed to one account. */
+  /**
+   * UnclaimedDepositsByReceiver lists the stray deposits addressed to one
+   * account.
+   */
   UnclaimedDepositsByReceiver(
     request: QueryUnclaimedDepositsByReceiverRequest,
   ): Promise<QueryUnclaimedDepositsByReceiverResponse>;
-  /** Coverage is the end-block figure: users' claims against what the exits can deliver, in USD. */
+  /**
+   * Coverage is the end-block figure: users' claims against what the exits can
+   * deliver, in USD.
+   */
   Coverage(request: QueryCoverageRequest): Promise<QueryCoverageResponse>;
 }
 

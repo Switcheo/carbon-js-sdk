@@ -179,3 +179,32 @@ Eventually the `proto-ts.tar.gz` will be packaged as a release file in `Carbon` 
 
 # Contributing to Carbon SDK
 {wip}
+
+### Sunset IBC withdrawals
+
+On a Carbon binary supporting IBC recovery, `sdk.withdrawal.withdraw({ usd,
+recipient, ibcDenom })` exchanges the caller's sunset USD balance for the selected
+IBC voucher and returns it over its original channel. `usd` uses 18 decimals;
+`ibcDenom` is the full `ibc/<hash>` denom. Omit it for the existing USDC exit.
+Query `sdk.query.withdrawal.Quote({ usd, ibcDenom, recipient })` before signing.
+Only channels enabled in withdrawal params are eligible; no team role is needed
+when user withdrawals are enabled. The updated codecs also reflect v2.85.0's
+removal of the exit-level `enabled` control.
+
+An IBC error acknowledgement or timeout restores the original USD debit when
+relayed on Carbon and marks the ticket `TICKET_STATUS_REFUNDED`. This is terminal;
+make a new withdrawal if desired. Existing `REVERTED`/`HELD` bridge tickets retain
+their previous accounting semantics. Merely passing the packet timeout does not
+restore a claim: a relayer must submit the proof.
+
+Withdrawal codecs were regenerated with ts-proto v1.148.0 from the companion
+Carbon recovery change. The signing fixture is generated from that working tree
+using `scripts/withdrawal-amino-golden.go.txt`; it covers direct protobuf, Ledger
+Amino and MetaMask EIP-712 for the new IBC request.
+
+The generated source audit now includes the bytes codec's standard
+`tsProtoGlobalThis` initializer (253 reviewed eager declarations; no new package
+side-effect entrypoint). Namespace fingerprints reflect the added fields and
+REFUNDED enum. The root compatibility and SDK imports measured 400,667 and 400,665 gzip bytes
+with webpack; their budgets increase from 400,000 to 401,000 bytes for this schema
+extension. Stable import and registry ownership checks are unchanged.

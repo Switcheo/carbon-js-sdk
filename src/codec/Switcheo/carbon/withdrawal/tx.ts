@@ -8,10 +8,18 @@ export const protobufPackage = "Switcheo.carbon.withdrawal";
 /** MsgWithdraw is a user's or a team wallet's withdrawal of USD. */
 export interface MsgWithdraw {
   sender: string;
-  /** the USD to withdraw, 18 decimals; at most the live balance. What the exit cannot pay out of it stays on the balance */
+  /**
+   * the USD to withdraw, 18 decimals; at most the live balance. What the exit
+   * cannot pay out of it stays on the balance
+   */
   usd: string;
   /** the address on the exit's chain that receives the payout */
   recipient: string;
+  /**
+   * Empty pays the configured USDC exit. Otherwise withdraw this IBC denom
+   * over its original, policy-enabled channel, debiting the USD actually paid.
+   */
+  ibcDenom: string;
 }
 
 export interface MsgWithdrawResponse {
@@ -34,8 +42,8 @@ export interface MsgRetryTicketResponse {
 }
 
 /**
- * MsgUpdateTeamList adds addresses to the team list and removes others. A removed wallet keeps its balance and loses
- * only the team's abilities.
+ * MsgUpdateTeamList adds addresses to the team list and removes others. A
+ * removed wallet keeps its balance and loses only the team's abilities.
  */
 export interface MsgUpdateTeamList {
   creator: string;
@@ -46,14 +54,20 @@ export interface MsgUpdateTeamList {
 export interface MsgUpdateTeamListResponse {
 }
 
-/** ExitUpdate changes the exit's switch or relay fee; an unset field keeps its value. */
+/**
+ * ExitUpdate changes the exit's relay fee; an unset field keeps its value. The
+ * exit has no switch of its own: the module's pause stops it with everything
+ * else.
+ */
 export interface ExitUpdate {
-  enabled?: boolean;
   /** in the exit denom's base units */
   relayFee: string;
 }
 
-/** MsgUpdateControls sets the module's switches. Every field is optional; an unset one keeps its value. */
+/**
+ * MsgUpdateControls sets the module's switches. Every field is optional; an
+ * unset one keeps its value.
+ */
 export interface MsgUpdateControls {
   creator: string;
   userWithdrawalsEnabled?: boolean;
@@ -61,28 +75,38 @@ export interface MsgUpdateControls {
   exit?: ExitUpdate;
   stockWarningUsd: string;
   paused?: boolean;
-  /** deposit denoms added and removed: the USDC a listed wallet's deposit is credited in */
+  /**
+   * deposit denoms added and removed: the USDC a listed wallet's deposit is
+   * credited in
+   */
   addDepositDenoms: string[];
   removeDepositDenoms: string[];
   /** the smallest withdrawal, in USD with 18 decimals */
   minWithdrawalUsd: string;
+  /** Original IBC escrow channels enabled after recovery validation. */
+  addIbcChannels: string[];
+  removeIbcChannels: string[];
 }
 
 export interface MsgUpdateControlsResponse {
 }
 
 /**
- * MsgRebalanceWithdrawal is a listed wallet's in-kind withdrawal: amount of denom from the broker over the denom's
- * bridge connection to recipient, debiting the wallet's USD balance at the table price. The admin policy may name a
- * protocol record as the account debited.
+ * MsgRebalanceWithdrawal is a listed wallet's in-kind withdrawal: amount of
+ * denom from the broker over the denom's bridge connection to recipient,
+ * debiting the wallet's USD balance at the table price. The admin policy may
+ * name a protocol record as the account debited.
  */
 export interface MsgRebalanceWithdrawal {
   sender: string;
-  /** the brdg/ denom paid; the broker must hold it and the bridge must map it */
+  /** the brdg/ or ibc/ denom paid; IBC uses its original, policy-enabled route */
   denom: string;
   amount: string;
   recipient: string;
-  /** the balance debited: the sender's when empty, or a protocol record the admin policy draws */
+  /**
+   * the balance debited: the sender's when empty, or a protocol record the
+   * admin policy draws
+   */
   account: string;
 }
 
@@ -92,13 +116,19 @@ export interface MsgRebalanceWithdrawalResponse {
   usd: string;
 }
 
-/** MsgResolveUnclaimedDeposit returns one stray deposit in kind, as a ticket paid from the unclaimed account. */
+/**
+ * MsgResolveUnclaimedDeposit returns one stray deposit in kind, as a ticket
+ * paid from the unclaimed account.
+ */
 export interface MsgResolveUnclaimedDeposit {
   creator: string;
   id: Long;
   /** the address on the source chain */
   recipient: string;
-  /** the connection to return over; required only when the denom is mapped on more than one */
+  /**
+   * the connection to return over; required only when the denom is mapped on
+   * more than one
+   */
   connectionId: string;
 }
 
@@ -107,9 +137,10 @@ export interface MsgResolveUnclaimedDepositResponse {
 }
 
 /**
- * MsgReconcileBroker is the policy's answer to a broken holdings check: the coin the broker holds beyond the module's
- * tally becomes an unclaimed deposit in the protocol's name, returned like a stray deposit. A shortfall is a loss, not
- * a reconciliation, and is refused.
+ * MsgReconcileBroker is the policy's answer to a broken holdings check: the
+ * coin the broker holds beyond the module's tally becomes an unclaimed deposit
+ * in the protocol's name, returned like a stray deposit. A shortfall is a loss,
+ * not a reconciliation, and is refused.
  */
 export interface MsgReconcileBroker {
   creator: string;
@@ -122,7 +153,7 @@ export interface MsgReconcileBrokerResponse {
 }
 
 function createBaseMsgWithdraw(): MsgWithdraw {
-  return { sender: "", usd: "", recipient: "" };
+  return { sender: "", usd: "", recipient: "", ibcDenom: "" };
 }
 
 export const MsgWithdraw = {
@@ -135,6 +166,9 @@ export const MsgWithdraw = {
     }
     if (message.recipient !== "") {
       writer.uint32(26).string(message.recipient);
+    }
+    if (message.ibcDenom !== "") {
+      writer.uint32(34).string(message.ibcDenom);
     }
     return writer;
   },
@@ -167,6 +201,13 @@ export const MsgWithdraw = {
 
           message.recipient = reader.string();
           continue;
+        case 4:
+          if (tag !== 34) {
+            break;
+          }
+
+          message.ibcDenom = reader.string();
+          continue;
       }
       if ((tag & 7) === 4 || tag === 0) {
         break;
@@ -181,6 +222,7 @@ export const MsgWithdraw = {
       sender: isSet(object.sender) ? String(object.sender) : "",
       usd: isSet(object.usd) ? String(object.usd) : "",
       recipient: isSet(object.recipient) ? String(object.recipient) : "",
+      ibcDenom: isSet(object.ibcDenom) ? String(object.ibcDenom) : "",
     };
   },
 
@@ -189,6 +231,7 @@ export const MsgWithdraw = {
     message.sender !== undefined && (obj.sender = message.sender);
     message.usd !== undefined && (obj.usd = message.usd);
     message.recipient !== undefined && (obj.recipient = message.recipient);
+    message.ibcDenom !== undefined && (obj.ibcDenom = message.ibcDenom);
     return obj;
   },
 
@@ -201,6 +244,7 @@ export const MsgWithdraw = {
     message.sender = object.sender ?? "";
     message.usd = object.usd ?? "";
     message.recipient = object.recipient ?? "";
+    message.ibcDenom = object.ibcDenom ?? "";
     return message;
   },
 };
@@ -557,14 +601,11 @@ export const MsgUpdateTeamListResponse = {
 };
 
 function createBaseExitUpdate(): ExitUpdate {
-  return { enabled: undefined, relayFee: "" };
+  return { relayFee: "" };
 }
 
 export const ExitUpdate = {
   encode(message: ExitUpdate, writer: _m0.Writer = _m0.Writer.create()): _m0.Writer {
-    if (message.enabled !== undefined) {
-      BoolValue.encode({ value: message.enabled! }, writer.uint32(10).fork()).ldelim();
-    }
     if (message.relayFee !== "") {
       writer.uint32(18).string(message.relayFee);
     }
@@ -578,13 +619,6 @@ export const ExitUpdate = {
     while (reader.pos < end) {
       const tag = reader.uint32();
       switch (tag >>> 3) {
-        case 1:
-          if (tag !== 10) {
-            break;
-          }
-
-          message.enabled = BoolValue.decode(reader, reader.uint32()).value;
-          continue;
         case 2:
           if (tag !== 18) {
             break;
@@ -602,15 +636,11 @@ export const ExitUpdate = {
   },
 
   fromJSON(object: any): ExitUpdate {
-    return {
-      enabled: isSet(object.enabled) ? Boolean(object.enabled) : undefined,
-      relayFee: isSet(object.relayFee) ? String(object.relayFee) : "",
-    };
+    return { relayFee: isSet(object.relayFee) ? String(object.relayFee) : "" };
   },
 
   toJSON(message: ExitUpdate): unknown {
     const obj: any = {};
-    message.enabled !== undefined && (obj.enabled = message.enabled);
     message.relayFee !== undefined && (obj.relayFee = message.relayFee);
     return obj;
   },
@@ -621,7 +651,6 @@ export const ExitUpdate = {
 
   fromPartial(object: DeepPartial<ExitUpdate>): ExitUpdate {
     const message = createBaseExitUpdate();
-    message.enabled = object.enabled ?? undefined;
     message.relayFee = object.relayFee ?? "";
     return message;
   },
@@ -638,6 +667,8 @@ function createBaseMsgUpdateControls(): MsgUpdateControls {
     addDepositDenoms: [],
     removeDepositDenoms: [],
     minWithdrawalUsd: "",
+    addIbcChannels: [],
+    removeIbcChannels: [],
   };
 }
 
@@ -669,6 +700,12 @@ export const MsgUpdateControls = {
     }
     if (message.minWithdrawalUsd !== "") {
       writer.uint32(74).string(message.minWithdrawalUsd);
+    }
+    for (const v of message.addIbcChannels) {
+      writer.uint32(82).string(v!);
+    }
+    for (const v of message.removeIbcChannels) {
+      writer.uint32(90).string(v!);
     }
     return writer;
   },
@@ -743,6 +780,20 @@ export const MsgUpdateControls = {
 
           message.minWithdrawalUsd = reader.string();
           continue;
+        case 10:
+          if (tag !== 82) {
+            break;
+          }
+
+          message.addIbcChannels.push(reader.string());
+          continue;
+        case 11:
+          if (tag !== 90) {
+            break;
+          }
+
+          message.removeIbcChannels.push(reader.string());
+          continue;
       }
       if ((tag & 7) === 4 || tag === 0) {
         break;
@@ -767,6 +818,10 @@ export const MsgUpdateControls = {
         ? object.removeDepositDenoms.map((e: any) => String(e))
         : [],
       minWithdrawalUsd: isSet(object.minWithdrawalUsd) ? String(object.minWithdrawalUsd) : "",
+      addIbcChannels: Array.isArray(object?.addIbcChannels) ? object.addIbcChannels.map((e: any) => String(e)) : [],
+      removeIbcChannels: Array.isArray(object?.removeIbcChannels)
+        ? object.removeIbcChannels.map((e: any) => String(e))
+        : [],
     };
   },
 
@@ -789,6 +844,16 @@ export const MsgUpdateControls = {
       obj.removeDepositDenoms = [];
     }
     message.minWithdrawalUsd !== undefined && (obj.minWithdrawalUsd = message.minWithdrawalUsd);
+    if (message.addIbcChannels) {
+      obj.addIbcChannels = message.addIbcChannels.map((e) => e);
+    } else {
+      obj.addIbcChannels = [];
+    }
+    if (message.removeIbcChannels) {
+      obj.removeIbcChannels = message.removeIbcChannels.map((e) => e);
+    } else {
+      obj.removeIbcChannels = [];
+    }
     return obj;
   },
 
@@ -809,6 +874,8 @@ export const MsgUpdateControls = {
     message.addDepositDenoms = object.addDepositDenoms?.map((e) => e) || [];
     message.removeDepositDenoms = object.removeDepositDenoms?.map((e) => e) || [];
     message.minWithdrawalUsd = object.minWithdrawalUsd ?? "";
+    message.addIbcChannels = object.addIbcChannels?.map((e) => e) || [];
+    message.removeIbcChannels = object.removeIbcChannels?.map((e) => e) || [];
     return message;
   },
 };
@@ -1341,28 +1408,43 @@ export const MsgReconcileBrokerResponse = {
 
 /** Msg defines the withdrawal Msg service. */
 export interface Msg {
-  /** Withdraw pays part of the sender's USD balance as Arbitrum USDC, one for one, from the broker. It costs no gas. */
+  /**
+   * Withdraw pays part of the sender's USD balance as Arbitrum USDC, one for
+   * one, from the broker. It costs no gas.
+   */
   Withdraw(request: MsgWithdraw): Promise<MsgWithdrawResponse>;
   /**
-   * RetryTicket reissues a withdrawal the bridge reverted, to the same or a new recipient, with no balance change. The
-   * owner retries a ticket reverted on proof; only the admin policy retries one the admin reverted by hand.
+   * RetryTicket reissues a withdrawal the bridge reverted, to the same or a new
+   * recipient, with no balance change. The owner retries a ticket reverted on
+   * proof; only the admin policy retries one the admin reverted by hand.
    */
   RetryTicket(request: MsgRetryTicket): Promise<MsgRetryTicketResponse>;
-  /** UpdateTeamList adds and removes the whitelisted team wallets. Admin or authority only. */
+  /**
+   * UpdateTeamList adds and removes the whitelisted team wallets. Admin or
+   * authority only.
+   */
   UpdateTeamList(request: MsgUpdateTeamList): Promise<MsgUpdateTeamListResponse>;
   /**
-   * UpdateControls sets the switches: withdrawals per class, the exit's enable and relay fee, the stock warning, the
-   * pause, the deposit denoms. Admin or authority only.
+   * UpdateControls sets the switches: withdrawals per class, the exit's enable
+   * and relay fee, the stock warning, the pause, the deposit denoms. Admin or
+   * authority only.
    */
   UpdateControls(request: MsgUpdateControls): Promise<MsgUpdateControlsResponse>;
   /**
-   * RebalanceWithdrawal pays a listed wallet any token the broker holds, in kind over that token's own connection,
-   * debiting its USD balance at the table price. The admin policy may draw a protocol record the same way.
+   * RebalanceWithdrawal pays a listed wallet any token the broker holds, in
+   * kind over that token's own connection, debiting its USD balance at the
+   * table price. The admin policy may draw a protocol record the same way.
    */
   RebalanceWithdrawal(request: MsgRebalanceWithdrawal): Promise<MsgRebalanceWithdrawalResponse>;
-  /** ResolveUnclaimedDeposit returns a stray deposit in kind to an address on its source chain. Admin or authority only. */
+  /**
+   * ResolveUnclaimedDeposit returns a stray deposit in kind to an address on
+   * its source chain. Admin or authority only.
+   */
   ResolveUnclaimedDeposit(request: MsgResolveUnclaimedDeposit): Promise<MsgResolveUnclaimedDepositResponse>;
-  /** ReconcileBroker books a coin that reached the broker outside the module's bookkeeping as an unclaimed deposit. */
+  /**
+   * ReconcileBroker books a coin that reached the broker outside the module's
+   * bookkeeping as an unclaimed deposit.
+   */
   ReconcileBroker(request: MsgReconcileBroker): Promise<MsgReconcileBrokerResponse>;
 }
 

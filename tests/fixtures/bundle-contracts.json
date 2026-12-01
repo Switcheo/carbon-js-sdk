@@ -19,7 +19,7 @@
       },
       "webpack": {
         "raw": 3100000,
-        "gzip": 400000,
+        "gzip": 401000,
         "containsRegistry": true,
         "owners": [
           "@cosmjs/amino",
@@ -188,7 +188,7 @@
       },
       "webpack": {
         "raw": 3100000,
-        "gzip": 400000,
+        "gzip": 401000,
         "containsRegistry": true,
         "owners": [
           "@cosmjs/amino",
