@@ -30,7 +30,10 @@ export interface GenesisState {
   stablecoinInterestInfo?: StablecoinInterestInfo;
   eModeCategories: EModeCategory[];
   accountEModeCategoryRecords: { [key: string]: string };
-  /** the sunset step's archive records (SunsetArchivePrefix), raw store key to raw value */
+  /**
+   * the sunset step's archive records (SunsetArchivePrefix), raw store key to
+   * raw value
+   */
   sunsetArchiveRecords: { [key: string]: Uint8Array };
 }
 

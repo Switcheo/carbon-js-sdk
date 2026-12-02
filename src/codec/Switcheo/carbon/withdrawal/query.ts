@@ -49,7 +49,10 @@ export interface QueryQuoteResponse {
   /** paid before the relay fee, and the fee, in the exit denom's base units */
   paid: string;
   fee: string;
-  /** the USD the balance is debited, 18 decimals: the value paid, which rounding may leave below what was asked */
+  /**
+   * the USD the balance is debited, 18 decimals: the value paid, which rounding
+   * may leave below what was asked
+   */
   usd: string;
   priceExit: string;
 }
@@ -59,6 +62,15 @@ export interface QueryTicketRequest {
 }
 
 export interface QueryTicketResponse {
+  ticket?: Ticket;
+}
+
+export interface QueryTicketByPacketRequest {
+  channel: string;
+  sequence: Long;
+}
+
+export interface QueryTicketByPacketResponse {
   ticket?: Ticket;
 }
 
@@ -763,6 +775,137 @@ export const QueryTicketResponse = {
 
   fromPartial(object: DeepPartial<QueryTicketResponse>): QueryTicketResponse {
     const message = createBaseQueryTicketResponse();
+    message.ticket = (object.ticket !== undefined && object.ticket !== null)
+      ? Ticket.fromPartial(object.ticket)
+      : undefined;
+    return message;
+  },
+};
+
+function createBaseQueryTicketByPacketRequest(): QueryTicketByPacketRequest {
+  return { channel: "", sequence: Long.UZERO };
+}
+
+export const QueryTicketByPacketRequest = {
+  encode(message: QueryTicketByPacketRequest, writer: _m0.Writer = _m0.Writer.create()): _m0.Writer {
+    if (message.channel !== "") {
+      writer.uint32(10).string(message.channel);
+    }
+    if (!message.sequence.isZero()) {
+      writer.uint32(16).uint64(message.sequence);
+    }
+    return writer;
+  },
+
+  decode(input: _m0.Reader | Uint8Array, length?: number): QueryTicketByPacketRequest {
+    const reader = input instanceof _m0.Reader ? input : _m0.Reader.create(input);
+    let end = length === undefined ? reader.len : reader.pos + length;
+    const message = createBaseQueryTicketByPacketRequest();
+    while (reader.pos < end) {
+      const tag = reader.uint32();
+      switch (tag >>> 3) {
+        case 1:
+          if (tag !== 10) {
+            break;
+          }
+
+          message.channel = reader.string();
+          continue;
+        case 2:
+          if (tag !== 16) {
+            break;
+          }
+
+          message.sequence = reader.uint64() as Long;
+          continue;
+      }
+      if ((tag & 7) === 4 || tag === 0) {
+        break;
+      }
+      reader.skipType(tag & 7);
+    }
+    return message;
+  },
+
+  fromJSON(object: any): QueryTicketByPacketRequest {
+    return {
+      channel: isSet(object.channel) ? String(object.channel) : "",
+      sequence: isSet(object.sequence) ? Long.fromValue(object.sequence) : Long.UZERO,
+    };
+  },
+
+  toJSON(message: QueryTicketByPacketRequest): unknown {
+    const obj: any = {};
+    message.channel !== undefined && (obj.channel = message.channel);
+    message.sequence !== undefined && (obj.sequence = (message.sequence || Long.UZERO).toString());
+    return obj;
+  },
+
+  create(base?: DeepPartial<QueryTicketByPacketRequest>): QueryTicketByPacketRequest {
+    return QueryTicketByPacketRequest.fromPartial(base ?? {});
+  },
+
+  fromPartial(object: DeepPartial<QueryTicketByPacketRequest>): QueryTicketByPacketRequest {
+    const message = createBaseQueryTicketByPacketRequest();
+    message.channel = object.channel ?? "";
+    message.sequence = (object.sequence !== undefined && object.sequence !== null)
+      ? Long.fromValue(object.sequence)
+      : Long.UZERO;
+    return message;
+  },
+};
+
+function createBaseQueryTicketByPacketResponse(): QueryTicketByPacketResponse {
+  return { ticket: undefined };
+}
+
+export const QueryTicketByPacketResponse = {
+  encode(message: QueryTicketByPacketResponse, writer: _m0.Writer = _m0.Writer.create()): _m0.Writer {
+    if (message.ticket !== undefined) {
+      Ticket.encode(message.ticket, writer.uint32(10).fork()).ldelim();
+    }
+    return writer;
+  },
+
+  decode(input: _m0.Reader | Uint8Array, length?: number): QueryTicketByPacketResponse {
+    const reader = input instanceof _m0.Reader ? input : _m0.Reader.create(input);
+    let end = length === undefined ? reader.len : reader.pos + length;
+    const message = createBaseQueryTicketByPacketResponse();
+    while (reader.pos < end) {
+      const tag = reader.uint32();
+      switch (tag >>> 3) {
+        case 1:
+          if (tag !== 10) {
+            break;
+          }
+
+          message.ticket = Ticket.decode(reader, reader.uint32());
+          continue;
+      }
+      if ((tag & 7) === 4 || tag === 0) {
+        break;
+      }
+      reader.skipType(tag & 7);
+    }
+    return message;
+  },
+
+  fromJSON(object: any): QueryTicketByPacketResponse {
+    return { ticket: isSet(object.ticket) ? Ticket.fromJSON(object.ticket) : undefined };
+  },
+
+  toJSON(message: QueryTicketByPacketResponse): unknown {
+    const obj: any = {};
+    message.ticket !== undefined && (obj.ticket = message.ticket ? Ticket.toJSON(message.ticket) : undefined);
+    return obj;
+  },
+
+  create(base?: DeepPartial<QueryTicketByPacketResponse>): QueryTicketByPacketResponse {
+    return QueryTicketByPacketResponse.fromPartial(base ?? {});
+  },
+
+  fromPartial(object: DeepPartial<QueryTicketByPacketResponse>): QueryTicketByPacketResponse {
+    const message = createBaseQueryTicketByPacketResponse();
     message.ticket = (object.ticket !== undefined && object.ticket !== null)
       ? Ticket.fromPartial(object.ticket)
       : undefined;
@@ -1617,7 +1760,10 @@ export const QueryCoverageResponse = {
 
 /** Query defines the gRPC querier service. */
 export interface Query {
-  /** Params returns the module's switches: the team list, the enable flags, the exits. */
+  /**
+   * Params returns the module's switches: the team list, the enable flags, the
+   * exits.
+   */
   Params(request: QueryParamsRequest): Promise<QueryParamsResponse>;
   /** Snapshot returns the snapshot step's summary. */
   Snapshot(request: QuerySnapshotRequest): Promise<QuerySnapshotResponse>;
@@ -1633,15 +1779,29 @@ export interface Query {
   Ticket(request: QueryTicketRequest): Promise<QueryTicketResponse>;
   /** Tickets lists an address's withdrawals, paginated, oldest first. */
   Tickets(request: QueryTicketsRequest): Promise<QueryTicketsResponse>;
-  /** UnclaimedDeposits lists the stray Axelar deposits, resolved or not, paginated. */
+  /**
+   * TicketByPacket returns the IBC ticket that sent a packet, by its source
+   * channel on Carbon and its sequence.
+   */
+  TicketByPacket(request: QueryTicketByPacketRequest): Promise<QueryTicketByPacketResponse>;
+  /**
+   * UnclaimedDeposits lists the stray Axelar deposits, resolved or not,
+   * paginated.
+   */
   UnclaimedDeposits(request: QueryUnclaimedDepositsRequest): Promise<QueryUnclaimedDepositsResponse>;
   /** UnclaimedDeposit is one stray deposit by id. */
   UnclaimedDeposit(request: QueryUnclaimedDepositRequest): Promise<QueryUnclaimedDepositResponse>;
-  /** UnclaimedDepositsByReceiver lists the stray deposits addressed to one account. */
+  /**
+   * UnclaimedDepositsByReceiver lists the stray deposits addressed to one
+   * account.
+   */
   UnclaimedDepositsByReceiver(
     request: QueryUnclaimedDepositsByReceiverRequest,
   ): Promise<QueryUnclaimedDepositsByReceiverResponse>;
-  /** Coverage is the end-block figure: users' claims against what the exits can deliver, in USD. */
+  /**
+   * Coverage is the end-block figure: users' claims against what the exits can
+   * deliver, in USD.
+   */
   Coverage(request: QueryCoverageRequest): Promise<QueryCoverageResponse>;
 }
 
@@ -1659,6 +1819,7 @@ export class QueryClientImpl implements Query {
     this.Quote = this.Quote.bind(this);
     this.Ticket = this.Ticket.bind(this);
     this.Tickets = this.Tickets.bind(this);
+    this.TicketByPacket = this.TicketByPacket.bind(this);
     this.UnclaimedDeposits = this.UnclaimedDeposits.bind(this);
     this.UnclaimedDeposit = this.UnclaimedDeposit.bind(this);
     this.UnclaimedDepositsByReceiver = this.UnclaimedDepositsByReceiver.bind(this);
@@ -1710,6 +1871,12 @@ export class QueryClientImpl implements Query {
     const data = QueryTicketsRequest.encode(request).finish();
     const promise = this.rpc.request(this.service, "Tickets", data);
     return promise.then((data) => QueryTicketsResponse.decode(_m0.Reader.create(data)));
+  }
+
+  TicketByPacket(request: QueryTicketByPacketRequest): Promise<QueryTicketByPacketResponse> {
+    const data = QueryTicketByPacketRequest.encode(request).finish();
+    const promise = this.rpc.request(this.service, "TicketByPacket", data);
+    return promise.then((data) => QueryTicketByPacketResponse.decode(_m0.Reader.create(data)));
   }
 
   UnclaimedDeposits(request: QueryUnclaimedDepositsRequest): Promise<QueryUnclaimedDepositsResponse> {

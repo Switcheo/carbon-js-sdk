@@ -17195,10 +17195,6 @@
         "type": "string"
       },
       {
-        "name": "enabled",
-        "type": "bool"
-      },
-      {
         "name": "relay_fee",
         "type": "string"
       }
@@ -17268,6 +17264,22 @@
       {
         "name": "previous_nonces",
         "type": "uint64[]"
+      },
+      {
+        "name": "ibc_channel",
+        "type": "string"
+      },
+      {
+        "name": "ibc_sequence",
+        "type": "uint64"
+      },
+      {
+        "name": "ibc_timeout",
+        "type": "uint64"
+      },
+      {
+        "name": "ibc_refund_reason",
+        "type": "string"
       }
     ],
     "UnclaimedDeposit": [
@@ -17465,6 +17477,23 @@
         "packageName": "/Switcheo.carbon.withdrawal"
       }
     ],
+    "QueryTicketByPacketRequest": [
+      {
+        "name": "channel",
+        "type": "string"
+      },
+      {
+        "name": "sequence",
+        "type": "uint64"
+      }
+    ],
+    "QueryTicketByPacketResponse": [
+      {
+        "name": "ticket",
+        "type": "Ticket",
+        "packageName": "/Switcheo.carbon.withdrawal"
+      }
+    ],
     "QueryTicketsRequest": [
       {
         "name": "address",
@@ -17621,10 +17650,6 @@
     ],
     "MsgUpdateTeamListResponse": [],
     "ExitUpdate": [
-      {
-        "name": "enabled",
-        "type": "bool"
-      },
       {
         "name": "relay_fee",
         "type": "string"

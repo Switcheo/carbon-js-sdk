@@ -5678,15 +5678,24 @@ export interface Query {
   AllLiquidationProtectedAccounts(
     request: QueryLiquidationProtectionAllRequest,
   ): Promise<QueryLiquidationProtectionAllResponse>;
-  /** SunsetArchive returns an account's Nitron position at the halt and its sunset payout. */
+  /**
+   * SunsetArchive returns an account's Nitron position at the halt and its
+   * sunset payout.
+   */
   SunsetArchive(request: QuerySunsetArchiveRequest): Promise<QuerySunsetArchiveResponse>;
   /** SunsetArchiveAll returns every sunset archive record. */
   SunsetArchiveAll(request: QuerySunsetArchiveAllRequest): Promise<QuerySunsetArchiveAllResponse>;
-  /** SunsetAssetArchive returns every Nitron asset as the sunset step found it and how its claims were converted. */
+  /**
+   * SunsetAssetArchive returns every Nitron asset as the sunset step found it
+   * and how its claims were converted.
+   */
   SunsetAssetArchive(request: QuerySunsetAssetArchiveRequest): Promise<QuerySunsetAssetArchiveResponse>;
   /** SunsetSummary returns the sunset step's totals, funding draws and sweep. */
   SunsetSummary(request: QuerySunsetSummaryRequest): Promise<QuerySunsetSummaryResponse>;
-  /** NlendRedemption returns an address's nlend redemption record from the sunset. */
+  /**
+   * NlendRedemption returns an address's nlend redemption record from the
+   * sunset.
+   */
   NlendRedemption(request: QueryNlendRedemptionRequest): Promise<QueryNlendRedemptionResponse>;
   /** NlendRedemptionAll returns every nlend redemption record. */
   NlendRedemptionAll(request: QueryNlendRedemptionAllRequest): Promise<QueryNlendRedemptionAllResponse>;
