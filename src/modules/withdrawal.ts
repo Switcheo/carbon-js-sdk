@@ -6,7 +6,7 @@ import Long from "long";
 import BaseModule from "./base";
 
 // The sunset withdrawal system: a user's USD paper balance leaves through an exit.
-// Queries are on sdk.query.withdrawal (record, quote, tickets, params, coverage).
+// Queries are on sdk.query.withdrawal (record, quote, tickets, ticketByPacket, params, coverage).
 export class WithdrawalModule extends BaseModule {
   // usd is in 18 decimals, at most the live balance; recipient is the address on the exit's chain
   public async withdraw(params: WithdrawalModule.WithdrawParams, opts?: CarbonTx.SignTxOpts) {
@@ -27,7 +27,9 @@ export class WithdrawalModule extends BaseModule {
     );
   }
 
-  // A listed team wallet draws amount of denom, in base units, from the broker to recipient over the denom's connection.
+  // A listed team wallet draws amount of denom, in base units, from the broker to recipient. A brdg/ denom goes over
+  // the bridge connection that maps it. An ibc/ denom goes over ICS-20 back across the first hop of its trace, so
+  // recipient is an address on that chain; a timeout or error ack refunds the ticket (status REFUNDED).
   public async rebalanceWithdrawal(params: WithdrawalModule.RebalanceWithdrawalParams, opts?: CarbonTx.SignTxOpts) {
     const wallet = this.getWallet();
 

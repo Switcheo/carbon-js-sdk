@@ -95,6 +95,6 @@ test("the generated split preserves the exact legacy Models namespace shape", ()
   assert.equal(digest(Object.keys(models.PolyNetwork).sort()), "c221c32a6b79de15069f33266f4da195d2ae810e5ac59c485f1d2ed7aea749b9");
   assert.equal(models.registry.constructor.name, "Registry");
   assert.equal(digest(canonical(models.TxTypes)), "f96b5539971af6ac80562aef2e32479e75c3680747e2c825359513b73e217f2f");
-  assert.equal(digest(canonical(models.EIP712Types)), "40323f6c7dc867b9e062b973168685d67613291349b86f03dd3b0b1d1268e0ae");
-  assert.equal(digest(canonical(namespaceShape(models))), "9cd9d4bb4806c137a04499c48676da9e48d0a82a96c4c11645f1405e51853edd");
+  assert.equal(digest(canonical(models.EIP712Types)), "06503cf8cbf8cd8079e6957d44b43a0d38bd63812762b72c80f3815d9b5d61a5");
+  assert.equal(digest(canonical(namespaceShape(models))), "5865f7cbca4ea5c00967a82842ed90c7efca43ea0b0c4d6d714f0772a5e63160");
 });

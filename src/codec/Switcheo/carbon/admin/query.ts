@@ -888,8 +888,8 @@ export interface Query {
   /** SunsetPrice returns the USD price the sunset converts a denom at. */
   SunsetPrice(request: QuerySunsetPriceRequest): Promise<QuerySunsetPriceResponse>;
   /**
-   * SunsetPriceAll lists the USD price the sunset converts each denom at, a page
-   * at a time. A page holds 100 records unless the request sets a limit.
+   * SunsetPriceAll lists the USD price the sunset converts each denom at, a
+   * page at a time. A page holds 100 records unless the request sets a limit.
    */
   SunsetPriceAll(request: QuerySunsetPriceAllRequest): Promise<QuerySunsetPriceAllResponse>;
 }

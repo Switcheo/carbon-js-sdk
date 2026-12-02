@@ -20,9 +20,10 @@ export interface SunsetPrice {
   /** where the number came from */
   source: string;
   /**
-   * as_of is when the number was observed, in unix seconds: x/pricing's index time for a TWAP (a group member takes its
-   * group token's), the oracle's timestamp for an oracle result, the halt time for a CoinGecko quote at the halt; zero
-   * for a price fixed by a decision or set to $0
+   * as_of is when the number was observed, in unix seconds: x/pricing's index
+   * time for a TWAP (a group member takes its group token's), the oracle's
+   * timestamp for an oracle result, the halt time for a CoinGecko quote at the
+   * halt; zero for a price fixed by a decision or set to $0
    */
   asOf: Long;
 }

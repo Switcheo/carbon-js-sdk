@@ -6,20 +6,24 @@ import { Coin } from "../../../cosmos/base/v1beta1/coin";
 export const protobufPackage = "Switcheo.carbon.cdp";
 
 /**
- * SunsetArchiveRecord is one account's Nitron position at the halt and everything the sunset step paid for it. The
- * step writes one per account before any balance moves; nothing in Nitron reads them. Amounts are raw units.
+ * SunsetArchiveRecord is one account's Nitron position at the halt and
+ * everything the sunset step paid for it. The step writes one per account
+ * before any balance moves; nothing in Nitron reads them. Amounts are raw
+ * units.
  */
 export interface SunsetArchiveRecord {
   address: string;
   /**
-   * retired marks an account that had at least one leg retired rather than paid as a wallet's. That is the nlend
-   * account (its position and balances), a USC-retired wallet (its USC burned, its other legs paid), or a module or
+   * retired marks an account that had at least one leg retired rather than paid
+   * as a wallet's. That is the nlend account (its position and balances), a
+   * USC-retired wallet (its USC burned, its other legs paid), or a module or
    * system account (its USC burned, its cibt redeemed in kind)
    */
   retired: boolean;
   /**
-   * the Nitron position: supplied underlying (free and locked cibt at the exchange rate), borrowed tokens with
-   * interest, USC debt with interest, and their USD values at the sunset price table's prices
+   * the Nitron position: supplied underlying (free and locked cibt at the
+   * exchange rate), borrowed tokens with interest, USC debt with interest, and
+   * their USD values at the sunset price table's prices
    */
   supplied: Coin[];
   borrowed: Coin[];
@@ -37,68 +41,86 @@ export interface SunsetArchiveRecord {
   /** wallet USC and the payout denom paid for it */
   walletUsc: string;
   walletUscCgt1: string;
-  /** paid_usd values everything paid for the position, in_kind and cgt1, at the price table's prices */
+  /**
+   * paid_usd values everything paid for the position, in_kind and cgt1, at the
+   * price table's prices
+   */
   paidUsd: string;
 }
 
 /**
- * SunsetAssetRecord is one Nitron asset as the sunset step found it, and how its claims were settled. One per
- * asset, written before any balance moves. Amounts are raw units; prices are USD per whole token.
+ * SunsetAssetRecord is one Nitron asset as the sunset step found it, and how
+ * its claims were settled. One per asset, written before any balance moves.
+ * Amounts are raw units; prices are USD per whole token.
  */
 export interface SunsetAssetRecord {
   denom: string;
   decimals: Long;
   /**
-   * treatment is the deduction class the denom was classified into: cgt1, usd, nlend, in_kind (SWTH), eth, neo or
-   * zil. Every class but zil is returned in kind
+   * treatment is the deduction class the denom was classified into: cgt1, usd,
+   * nlend, in_kind (SWTH), eth, neo or zil. Every class but zil is returned in
+   * kind
    */
   treatment: string;
   /**
-   * price_usd is the price every claim and debt in the denom was valued at, the sunset price table's row for it, except
-   * a debt in SWTH (debt_price_usd)
+   * price_usd is the price every claim and debt in the denom was valued at, the
+   * sunset price table's row for it, except a debt in SWTH (debt_price_usd)
    */
   priceUsd: string;
   /**
-   * payout_denom and payout_price_usd are what a lent-out shortfall in the denom was paid in and that denom's price;
-   * empty for a denom written off
+   * payout_denom and payout_price_usd are what a lent-out shortfall in the
+   * denom was paid in and that denom's price; empty for a denom written off
    */
   payoutDenom: string;
   payoutPriceUsd: string;
   /**
-   * payout_per_token is the whole payout-denom tokens one whole lent-out token of the denom was paid
-   * (price_usd, or debt_price_usd when set, / payout_price_usd); zero when there is no payout denom
+   * payout_per_token is the whole payout-denom tokens one whole lent-out token
+   * of the denom was paid (price_usd, or debt_price_usd when set, /
+   * payout_price_usd); zero when there is no payout denom
    */
   payoutPerToken: string;
   /**
-   * the lending pool before the unwind: cibt supply, what the module held, what was lent out with its accrued
-   * interest, and the underlying one whole cibt redeemed for (exchange rate)
+   * the lending pool before the unwind: cibt supply, what the module held, what
+   * was lent out with its accrued interest, and the underlying one whole cibt
+   * redeemed for (exchange rate)
    */
   cibtSupply: string;
   moduleHolding: string;
   lentOut: string;
   accruedInterest: string;
   underlyingPerCibt: string;
-  /** total_claims is what every cibt holder was owed in the underlying: cibt_supply at the exchange rate */
+  /**
+   * total_claims is what every cibt holder was owed in the underlying:
+   * cibt_supply at the exchange rate
+   */
   totalClaims: string;
-  /** price_source is the sunset price table's source for the price (decision 26), "none" when nothing priced the denom */
+  /**
+   * price_source is the sunset price table's source for the price (decision
+   * 26), "none" when nothing priced the denom
+   */
   priceSource: string;
   /**
-   * price_as_of_unix is when the price was observed, the price table row's as_of in unix seconds; zero when the row has
-   * none (a price fixed by a decision or set to $0) or nothing priced the denom
+   * price_as_of_unix is when the price was observed, the price table row's
+   * as_of in unix seconds; zero when the row has none (a price fixed by a
+   * decision or set to $0) or nothing priced the denom
    */
   priceAsOfUnix: Long;
   /**
-   * interest_multiplier is the asset's cumulative interest multiplier after accrual to the block, which with each
-   * account's initial multiplier turns a stored principal into the borrowed amount archived
+   * interest_multiplier is the asset's cumulative interest multiplier after
+   * accrual to the block, which with each account's initial multiplier turns a
+   * stored principal into the borrowed amount archived
    */
   interestMultiplier: string;
   /**
-   * how the claims in the denom were settled, filled in once the payouts and the sweep are done. shortfall is
-   * total_claims beyond module_holding (the lent-out part); debt_taken_usd is the value of claims in the denom that
-   * repaid their holders' debts and were not paid out; returned_in_kind is the denom paid out as itself; paid_cgt1 is
-   * the payout denom paid for claims in the denom; bad_debt_usd is the unpaid debt in the denom (a borrowed asset);
-   * swept is what the module still held of the denom, moved to swept_to (the nlend account for nlend, else the
-   * community pool, named by the distribution module address)
+   * how the claims in the denom were settled, filled in once the payouts and
+   * the sweep are done. shortfall is total_claims beyond module_holding (the
+   * lent-out part); debt_taken_usd is the value of claims in the denom that
+   * repaid their holders' debts and were not paid out; returned_in_kind is the
+   * denom paid out as itself; paid_cgt1 is the payout denom paid for claims in
+   * the denom; bad_debt_usd is the unpaid debt in the denom (a borrowed asset);
+   * swept is what the module still held of the denom, moved to swept_to (the
+   * nlend account for nlend, else the community pool, named by the distribution
+   * module address)
    */
   shortfall: string;
   debtTakenUsd: string;
@@ -108,8 +130,9 @@ export interface SunsetAssetRecord {
   swept: string;
   sweptTo: string;
   /**
-   * debt_price_usd is the price a debt in the denom and its lent-out units were valued at when that is not price_usd:
-   * for SWTH, which counts nothing as collateral, Nitron's oracle price at the block whenever anyone owes it
+   * debt_price_usd is the price a debt in the denom and its lent-out units were
+   * valued at when that is not price_usd: for SWTH, which counts nothing as
+   * collateral, Nitron's oracle price at the block whenever anyone owes it
    * (decision 27); zero otherwise
    */
   debtPriceUsd: string;
@@ -127,7 +150,10 @@ export interface SunsetFunding {
 export interface SunsetSummaryRecord {
   height: Long;
   payoutDenom: string;
-  /** sweep_account is where everything but nlend was swept: the community pool, named by the distribution module address */
+  /**
+   * sweep_account is where everything but nlend was swept: the community pool,
+   * named by the distribution module address
+   */
   sweepAccount: string;
   accountsSettled: Long;
   uscHoldersPaid: Long;
@@ -138,38 +164,46 @@ export interface SunsetSummaryRecord {
   zilWrittenOffUsd: string;
   funding: SunsetFunding[];
   /**
-   * swept is what the module still held after every payout: the collateral debts took, ZIL's written-off reserve and
-   * rounding. Its nlend went to the nlend account (nlend_collected), the rest to the community pool (sweep_account)
+   * swept is what the module still held after every payout: the collateral
+   * debts took, ZIL's written-off reserve and rounding. Its nlend went to the
+   * nlend account (nlend_collected), the rest to the community pool
+   * (sweep_account)
    */
   swept: Coin[];
   /**
-   * nlend_collected is the nlend the step sent to the nlend account instead of a user: the collateral taken against
-   * debts and rounding
+   * nlend_collected is the nlend the step sent to the nlend account instead of
+   * a user: the collateral taken against debts and rounding
    */
   nlendCollected: string;
   /**
-   * the cgt/1 picture. cgt1_drawn is every draw across the funding sources, the community pool and the insurance
-   * fund; cgt1_reserve_paid is the module's own cgt/1 returned to its lenders in kind; cgt1_swept is the module's
-   * cgt/1 left after every payout, the collateral kept against debts and rounding, moved to the community pool;
-   * cgt1_shore_up is cgt1_drawn less cgt1_swept, the cgt/1 the sources are out once the leftover comes back
+   * the cgt/1 picture. cgt1_drawn is every draw across the funding sources, the
+   * community pool and the insurance fund; cgt1_reserve_paid is the module's
+   * own cgt/1 returned to its lenders in kind; cgt1_swept is the module's cgt/1
+   * left after every payout, the collateral kept against debts and rounding,
+   * moved to the community pool; cgt1_shore_up is cgt1_drawn less cgt1_swept,
+   * the cgt/1 the sources are out once the leftover comes back
    */
   cgt1Drawn: string;
   cgt1ReservePaid: string;
   cgt1Swept: string;
   cgt1ShoreUp: string;
   /**
-   * burned is every cibt and USC denom the clear stage collected into the module and burned, each equal to the
-   * denom's whole supply at that moment
+   * burned is every cibt and USC denom the clear stage collected into the
+   * module and burned, each equal to the denom's whole supply at that moment
    */
   burned: Coin[];
-  /** usc_bad_debt_usd is the part of bad_debt_usd that is unpaid USC debt; the rest is on the borrowed assets' records */
+  /**
+   * usc_bad_debt_usd is the part of bad_debt_usd that is unpaid USC debt; the
+   * rest is on the borrowed assets' records
+   */
   uscBadDebtUsd: string;
 }
 
 /**
- * NlendRedemptionRecord is one address's nlend as the redemption step found it, after the Nitron unwind returned
- * Nitron's nlend in kind, and the payout denom it was paid. A retired record is a module, system or team account
- * whose nlend was collected unpaid. One per holder, written once.
+ * NlendRedemptionRecord is one address's nlend as the redemption step found it,
+ * after the Nitron unwind returned Nitron's nlend in kind, and the payout denom
+ * it was paid. A retired record is a module, system or team account whose nlend
+ * was collected unpaid. One per holder, written once.
  */
 export interface NlendRedemptionRecord {
   address: string;
@@ -179,16 +213,21 @@ export interface NlendRedemptionRecord {
 }
 
 /**
- * NlendRedemptionSummary is the redemption step's totals: the IOU's supply before, what the step collected into the
- * nlend account, what the account already held, and the payout denom paid. collected + already_held equals
- * supply_before, which the step then burns, so account_balance_after is zero and no nlend is left.
+ * NlendRedemptionSummary is the redemption step's totals: the IOU's supply
+ * before, what the step collected into the nlend account, what the account
+ * already held, and the payout denom paid. collected + already_held equals
+ * supply_before, which the step then burns, so account_balance_after is zero
+ * and no nlend is left.
  */
 export interface NlendRedemptionSummary {
   height: Long;
   nlendDenom: string;
   payoutDenom: string;
   nlendAccount: string;
-  /** price_usd is the USD value of one whole nlend, and payout_price_usd that of one whole payout-denom token */
+  /**
+   * price_usd is the USD value of one whole nlend, and payout_price_usd that of
+   * one whole payout-denom token
+   */
   priceUsd: string;
   payoutPriceUsd: string;
   supplyBefore: string;

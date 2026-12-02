@@ -37,6 +37,7 @@ import (
 	"github.com/cosmos/cosmos-sdk/x/auth/migrations/legacytx"
 	authsigning "github.com/cosmos/cosmos-sdk/x/auth/signing"
 	"github.com/cosmos/gogoproto/proto"
+	transfertypes "github.com/cosmos/ibc-go/v8/modules/apps/transfer/types"
 	"github.com/ethereum/go-ethereum/signer/core/apitypes"
 	"github.com/evmos/ethermint/ethereum/eip712"
 	ethermint "github.com/evmos/ethermint/types"
@@ -77,9 +78,11 @@ type gFixture struct {
 	Vectors       []gVector `json:"vectors"`
 }
 
-func gAddr(seed string) string {
+func gAddr(seed string) string { return gBech32("swth", seed) }
+
+func gBech32(prefix, seed string) string {
 	sum := sha256.Sum256([]byte(seed))
-	s, err := bech32.ConvertAndEncode("swth", sum[:20])
+	s, err := bech32.ConvertAndEncode(prefix, sum[:20])
 	if err != nil {
 		panic(err)
 	}
@@ -127,6 +130,9 @@ func TestSdkGolden(t *testing.T) {
 
 	user, team, policy, other, record := gAddr("user"), gAddr("team"), gAddr("policy"), gAddr("other"), gAddr("record")
 	arbRecipient := "0x5A0b54D5dc17e0AadC383d2db43B0a0D3E029c4c"
+	// OSMO's voucher, drawn back over channel-0 to an Osmosis address
+	osmo := transfertypes.ParseDenomTrace("transfer/channel-0/uosmo").IBCDenom()
+	osmoRecipient := gBech32("osmo", "team")
 	usdc := "brdg/af88d065e77c8cc2239327c5edb3a432268e5831"
 	usdt := "brdg/fd086bc7cd5c481dcc9c85ebe478a1c0b69fcbb9"
 
@@ -145,7 +151,7 @@ func TestSdkGolden(t *testing.T) {
 			Creator:                policy,
 			UserWithdrawalsEnabled: gBool(true),
 			RebalancingEnabled:     gBool(false),
-			Exit:                   &types.ExitUpdate{Enabled: gBool(true), RelayFee: gInt("1500000")},
+			Exit:                   &types.ExitUpdate{RelayFee: gInt("1500000")},
 			StockWarningUsd:        gDec("250000.5"),
 			Paused:                 gBool(false),
 			AddDepositDenoms:       []string{usdc},
@@ -162,6 +168,7 @@ func TestSdkGolden(t *testing.T) {
 		{"update_controls_empty_exit", &types.MsgUpdateControls{Creator: policy, Exit: &types.ExitUpdate{}, StockWarningUsd: gDec("0.000000000000000001")}},
 		{"rebalance_withdrawal", &types.MsgRebalanceWithdrawal{Sender: team, Denom: usdc, Amount: *gInt("250000000000"), Recipient: arbRecipient}},
 		{"rebalance_withdrawal_large", &types.MsgRebalanceWithdrawal{Sender: team, Denom: usdc, Amount: *gInt("340282366920938463463374607431768211455"), Recipient: arbRecipient}},
+		{"rebalance_withdrawal_ibc", &types.MsgRebalanceWithdrawal{Sender: team, Denom: osmo, Amount: *gInt("1000000"), Recipient: osmoRecipient}},
 		{"rebalance_withdrawal_account", &types.MsgRebalanceWithdrawal{Sender: policy, Denom: usdt, Amount: *gInt("1"), Recipient: arbRecipient, Account: record}},
 		{"resolve_unclaimed_deposit", &types.MsgResolveUnclaimedDeposit{Creator: policy, Id: 7, Recipient: arbRecipient}},
 		{"resolve_unclaimed_deposit_connection", &types.MsgResolveUnclaimedDeposit{Creator: policy, Id: 4294967301, Recipient: arbRecipient, ConnectionId: "connection-12"}},

@@ -25,7 +25,6 @@ const WithdrawalAmino: TypeUtils.SimpleMap<AminoConverter> = {
     userWithdrawalsEnabled: AminoField.optionalBool,
     rebalancingEnabled: AminoField.optionalBool,
     exit: AminoField.optionalMessage({
-      enabled: AminoField.optionalBool,
       relayFee: AminoField.optionalInt,
     }),
     stockWarningUsd: AminoField.optionalDec,

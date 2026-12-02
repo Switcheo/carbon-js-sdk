@@ -31,8 +31,9 @@ export interface SwthHolding {
   /** unclaimed staking rewards */
   rewards: string;
   /**
-   * the DMX retro allocation the address was promised (decision 12), in raw
-   * units; a promise, not SWTH on chain
+   * the DMX retro allocation the address was promised (decision 12), plus any
+   * DMX the v2.86.0 upgrade credited for SWTH given up on another chain
+   * (x/admin/keeper/swth_credit.go), in raw units; a promise, not SWTH on chain
    */
   airdrop: string;
   /**

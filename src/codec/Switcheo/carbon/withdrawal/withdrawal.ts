@@ -5,19 +5,24 @@ import _m0 from "protobufjs/minimal";
 export const protobufPackage = "Switcheo.carbon.withdrawal";
 
 /**
- * AccountClass says whose an account's balance is. The snapshot step sets it; the team list (Params) adds the team's
- * abilities on top of a USER record and never changes the class.
+ * AccountClass says whose an account's balance is. The snapshot step sets it;
+ * the team list (Params) adds the team's abilities on top of a USER record and
+ * never changes the class.
  */
 export enum AccountClass {
   /** ACCOUNT_CLASS_USER - a user's balance, withdrawable as Arbitrum USDC */
   ACCOUNT_CLASS_USER = 0,
-  /** ACCOUNT_CLASS_PROTOCOL - the community pool and the vaults' dust, owned by the group 1 policy, which alone draws it in kind (decisions 19, 32) */
+  /**
+   * ACCOUNT_CLASS_PROTOCOL - the community pool and the vaults' dust, owned by the group 1 policy, which
+   * alone draws it in kind (decisions 19, 32)
+   */
   ACCOUNT_CLASS_PROTOCOL = 1,
   /** ACCOUNT_CLASS_FROZEN - a blacklisted account: recorded, never withdrawable */
   ACCOUNT_CLASS_FROZEN = 2,
   /**
-   * ACCOUNT_CLASS_RESERVED - an account no key on Carbon controls, an interchain account or an IBC transfer escrow: recorded so what it held
-   * is owned on the books, never withdrawable, never listed, swept at the shutdown
+   * ACCOUNT_CLASS_RESERVED - an account no key on Carbon controls, an interchain account or an IBC
+   * transfer escrow: recorded so what it held is owned on the books, never
+   * withdrawable, never listed, swept at the shutdown
    */
   ACCOUNT_CLASS_RESERVED = 3,
   UNRECOGNIZED = -1,
@@ -67,12 +72,21 @@ export enum TicketStatus {
   /** TICKET_STATUS_DONE - the bridge confirmed it; the payout left */
   TICKET_STATUS_DONE = 1,
   /**
-   * TICKET_STATUS_REVERTED - the bridge reverted it on proof (a timeout, an error acknowledgement, an expired relay) and refunded the broker;
-   * the balance stays debited and the owner retries
+   * TICKET_STATUS_REVERTED - the bridge reverted it on proof (a timeout, an error acknowledgement, an
+   * expired relay) and refunded the broker; the balance stays debited and the
+   * owner retries
    */
   TICKET_STATUS_REVERTED = 2,
-  /** TICKET_STATUS_HELD - reverted by the admin's message, without proof; only the policy may retry it */
+  /**
+   * TICKET_STATUS_HELD - reverted by the admin's message, without proof; only the policy may retry
+   * it
+   */
   TICKET_STATUS_HELD = 3,
+  /**
+   * TICKET_STATUS_REFUNDED - an IBC ticket whose packet timed out or was refused: ICS-20 returned the
+   * tokens to the broker and the debit was credited back. Final
+   */
+  TICKET_STATUS_REFUNDED = 4,
   UNRECOGNIZED = -1,
 }
 
@@ -90,6 +104,9 @@ export function ticketStatusFromJSON(object: any): TicketStatus {
     case 3:
     case "TICKET_STATUS_HELD":
       return TicketStatus.TICKET_STATUS_HELD;
+    case 4:
+    case "TICKET_STATUS_REFUNDED":
+      return TicketStatus.TICKET_STATUS_REFUNDED;
     case -1:
     case "UNRECOGNIZED":
     default:
@@ -107,6 +124,8 @@ export function ticketStatusToJSON(object: TicketStatus): string {
       return "TICKET_STATUS_REVERTED";
     case TicketStatus.TICKET_STATUS_HELD:
       return "TICKET_STATUS_HELD";
+    case TicketStatus.TICKET_STATUS_REFUNDED:
+      return "TICKET_STATUS_REFUNDED";
     case TicketStatus.UNRECOGNIZED:
     default:
       return "UNRECOGNIZED";
@@ -120,8 +139,9 @@ export interface Balance {
 }
 
 /**
- * AccountRecord is an address's balances at the snapshot, token by token. Written once and never changed, it is the
- * history behind the address's USD balance.
+ * AccountRecord is an address's balances at the snapshot, token by token.
+ * Written once and never changed, it is the history behind the address's USD
+ * balance.
  */
 export interface AccountRecord {
   address: string;
@@ -130,8 +150,9 @@ export interface AccountRecord {
 }
 
 /**
- * LiveBalance is what an address may still withdraw, in USD with 18 decimals: its snapshot record valued at the sunset
- * price table, less every withdrawal, plus a listed wallet's USDC deposits. Nothing else raises it.
+ * LiveBalance is what an address may still withdraw, in USD with 18 decimals:
+ * its snapshot record valued at the sunset price table, less every withdrawal,
+ * plus a listed wallet's USDC deposits. Nothing else raises it.
  */
 export interface LiveBalance {
   address: string;
@@ -140,26 +161,31 @@ export interface LiveBalance {
 }
 
 /**
- * DenomTotal is the module's book of one denom in the broker: what the snapshot moved in from accounts and from the
- * dissolved vaults, what the module believes the broker holds now, and how much of that is owed to reverted tickets
- * awaiting a retry.
+ * DenomTotal is the module's book of one denom in the broker: what the snapshot
+ * moved in from accounts and from the dissolved vaults, what the module
+ * believes the broker holds now, and how much of that is owed to reverted
+ * tickets awaiting a retry.
  */
 export interface DenomTotal {
   denom: string;
   fromAccounts: string;
   fromVaults: string;
   /**
-   * moved in by the snapshot, raised by deposits and refunds, lowered by tickets paid. The end block compares it with
-   * the bank
+   * moved in by the snapshot, raised by deposits and refunds, lowered by
+   * tickets paid. The end block compares it with the bank
    */
   held: string;
-  /** refunded by the bridge for tickets not yet retried; rebalancing may not spend it */
+  /**
+   * refunded by the bridge for tickets not yet retried; rebalancing may not
+   * spend it
+   */
   reserved: string;
 }
 
 /**
- * GroupDissolution records one token group the snapshot step dissolved: its vault's contents moved into the broker and
- * the cheques the broker swept in were burnt.
+ * GroupDissolution records one token group the snapshot step dissolved: its
+ * vault's contents moved into the broker and the cheques the broker swept in
+ * were burnt.
  */
 export interface GroupDissolution {
   groupId: Long;
@@ -182,7 +208,10 @@ export interface SnapshotSummary {
   frozenAccounts: Long;
   /** balances recorded across every record */
   balances: Long;
-  /** denoms held at the snapshot that the price table does not price; they are worth nothing */
+  /**
+   * denoms held at the snapshot that the price table does not price; they are
+   * worth nothing
+   */
   unpricedDenoms: string[];
   groups: GroupDissolution[];
   /** sha256 over the initial records in address order, hex */
@@ -194,46 +223,66 @@ export interface SnapshotSummary {
 
 /** Params are the module's switches, every one set by the group 1 policy. */
 export interface Params {
-  /** addresses with the team's abilities: USDC deposits credit, in-kind withdrawals. Empty at the migration */
+  /**
+   * addresses with the team's abilities: USDC deposits credit, in-kind
+   * withdrawals. Empty at the migration
+   */
   teamList: string[];
   /** the user class may withdraw; off until the dispute phase ends */
   userWithdrawalsEnabled: boolean;
-  /** the team list may withdraw in kind; on from the resume so the team can rebalance */
+  /**
+   * the team list may withdraw in kind; on from the resume so the team can
+   * rebalance
+   */
   rebalancingEnabled: boolean;
   /** the one exit the module pays users through: Arbitrum USDC, one for one */
   exit?: Exit;
-  /** below this USD value of the exit's stock in the broker the module warns; 0 disables */
+  /**
+   * below this USD value of the exit's stock in the broker the module warns; 0
+   * disables
+   */
   stockWarningUsd: string;
   /**
-   * set by a broken end-block check or by the policy; every withdrawal, retry and return is refused until the policy
-   * resumes
+   * set by a broken end-block check or by the policy; every withdrawal, retry
+   * and return is refused until the policy resumes
    */
   paused: boolean;
   pauseReason: string;
-  /** the USDC denoms a listed wallet's deposit is credited in, at the table price: members of the dissolved USD group */
+  /**
+   * the USDC denoms a listed wallet's deposit is credited in, at the table
+   * price: members of the dissolved USD group
+   */
   depositDenoms: string[];
-  /** the dissolved USD group's cheque (cgt/1); only that group's members may be deposit denoms */
+  /**
+   * the dissolved USD group's cheque (cgt/1); only that group's members may be
+   * deposit denoms
+   */
   usdCheque: string;
   /**
-   * the smallest withdrawal, in USD with 18 decimals: a floor against dust tickets the operator pays to relay; a
-   * balance below it stays. $1 from the snapshot; the policy changes it
+   * the smallest withdrawal, in USD with 18 decimals: a floor against dust
+   * tickets the operator pays to relay; a balance below it stays. $1 from the
+   * snapshot; the policy changes it
    */
   minWithdrawalUsd: string;
 }
 
-/** Exit is the way out of the broker: a brdg/ denom paid over its bridge connection. */
+/**
+ * Exit is the way out of the broker: a brdg/ denom paid over its bridge
+ * connection.
+ */
 export interface Exit {
   name: string;
   denom: string;
   connectionId: string;
-  enabled: boolean;
   /** relay fee in the exit denom, taken from the amount paid; zero allowed */
   relayFee: string;
 }
 
 /**
- * Ticket is one withdrawal: the USD debited, the payout, and the bridge transfer it authorised. The bridge's freeze lets
- * a transfer out only against a matching ticket. Tickets are the withdrawal log; a retry reissues the same ticket.
+ * Ticket is one withdrawal: the USD debited, the payout, and the bridge
+ * transfer it authorised. The bridge's freeze lets a transfer out only against
+ * a matching ticket. Tickets are the withdrawal log; a retry reissues the same
+ * ticket.
  */
 export interface Ticket {
   id: Long;
@@ -244,7 +293,10 @@ export interface Ticket {
   exit: string;
   exitDenom: string;
   connectionId: string;
-  /** what the exit pays in its denom's base units, relay fee included; the recipient gets paid less fee */
+  /**
+   * what the exit pays in its denom's base units, relay fee included; the
+   * recipient gets paid less fee
+   */
   paid: string;
   fee: string;
   /** the table price of the exit denom, USD per whole token */
@@ -254,18 +306,39 @@ export interface Ticket {
   /** the bridge's outbound nonce for the latest transfer */
   nonce: Long;
   status: TicketStatus;
-  /** the unclaimed deposit a return ticket pays out; zero for a ticket that debited a balance */
+  /**
+   * the unclaimed deposit a return ticket pays out; zero for a ticket that
+   * debited a balance
+   */
   unclaimedId: Long;
   /** how many times the transfer was reissued after a revert */
   retries: number;
   /** the nonces of the reverted transfers before the current one, oldest first */
   previousNonces: Long[];
+  /**
+   * an IBC ticket's packet: the source channel on Carbon and its sequence.
+   * Empty and zero for a ticket the bridge carries
+   */
+  ibcChannel: string;
+  ibcSequence: Long;
+  /**
+   * the packet's timeout, in nanoseconds since the epoch: after it, a relayer
+   * can prove the timeout and the ticket is refunded
+   */
+  ibcTimeout: Long;
+  /**
+   * why a refunded IBC ticket was refunded: "timeout", or the counterparty's
+   * error acknowledgement
+   */
+  ibcRefundReason: string;
 }
 
 /**
- * UnclaimedDeposit is a deposit Carbon would not credit: an Axelar deposit to an address off the team list, or a
- * listed wallet's deposit of anything but USDC. The coin sits in the unclaimed account, outside the broker and
- * credited to nobody, until the group 1 policy returns it in kind to an address on its source chain.
+ * UnclaimedDeposit is a deposit Carbon would not credit: an Axelar deposit to
+ * an address off the team list, or a listed wallet's deposit of anything but
+ * USDC. The coin sits in the unclaimed account, outside the broker and credited
+ * to nobody, until the group 1 policy returns it in kind to an address on its
+ * source chain.
  */
 export interface UnclaimedDeposit {
   id: Long;
@@ -276,13 +349,17 @@ export interface UnclaimedDeposit {
   /** empty while unresolved; then "returned", with the ticket */
   resolution: string;
   ticketId: Long;
-  /** the depositor's address on the source chain (the bridge's sender, or the IBC packet's) */
+  /**
+   * the depositor's address on the source chain (the bridge's sender, or the
+   * IBC packet's)
+   */
   source: string;
 }
 
 /**
- * Coverage is the figure the module reports every block. The users' claims against the exit's stock warn; the books,
- * every claim against every coin the broker holds at table prices, pause when they do not hold.
+ * Coverage is the figure the module reports every block. The users' claims
+ * against the exit's stock warn; the books, every claim against every coin the
+ * broker holds at table prices, pause when they do not hold.
  */
 export interface Coverage {
   height: Long;
@@ -299,8 +376,8 @@ export interface Coverage {
   /** every coin the broker holds at table prices */
   holdingsUsd: string;
   /**
-   * holdings less every claim less what reverted tickets are owed: the vaults' excess and payout rounding, never below
-   * the tolerance
+   * holdings less every claim less what reverted tickets are owed: the vaults'
+   * excess and payout rounding, never below the tolerance
    */
   booksSurplusUsd: string;
   /** what reverted tickets awaiting a retry are owed, at table prices */
@@ -1215,7 +1292,7 @@ export const Params = {
 };
 
 function createBaseExit(): Exit {
-  return { name: "", denom: "", connectionId: "", enabled: false, relayFee: "" };
+  return { name: "", denom: "", connectionId: "", relayFee: "" };
 }
 
 export const Exit = {
@@ -1228,9 +1305,6 @@ export const Exit = {
     }
     if (message.connectionId !== "") {
       writer.uint32(26).string(message.connectionId);
-    }
-    if (message.enabled === true) {
-      writer.uint32(32).bool(message.enabled);
     }
     if (message.relayFee !== "") {
       writer.uint32(42).string(message.relayFee);
@@ -1266,13 +1340,6 @@ export const Exit = {
 
           message.connectionId = reader.string();
           continue;
-        case 4:
-          if (tag !== 32) {
-            break;
-          }
-
-          message.enabled = reader.bool();
-          continue;
         case 5:
           if (tag !== 42) {
             break;
@@ -1294,7 +1361,6 @@ export const Exit = {
       name: isSet(object.name) ? String(object.name) : "",
       denom: isSet(object.denom) ? String(object.denom) : "",
       connectionId: isSet(object.connectionId) ? String(object.connectionId) : "",
-      enabled: isSet(object.enabled) ? Boolean(object.enabled) : false,
       relayFee: isSet(object.relayFee) ? String(object.relayFee) : "",
     };
   },
@@ -1304,7 +1370,6 @@ export const Exit = {
     message.name !== undefined && (obj.name = message.name);
     message.denom !== undefined && (obj.denom = message.denom);
     message.connectionId !== undefined && (obj.connectionId = message.connectionId);
-    message.enabled !== undefined && (obj.enabled = message.enabled);
     message.relayFee !== undefined && (obj.relayFee = message.relayFee);
     return obj;
   },
@@ -1318,7 +1383,6 @@ export const Exit = {
     message.name = object.name ?? "";
     message.denom = object.denom ?? "";
     message.connectionId = object.connectionId ?? "";
-    message.enabled = object.enabled ?? false;
     message.relayFee = object.relayFee ?? "";
     return message;
   },
@@ -1342,6 +1406,10 @@ function createBaseTicket(): Ticket {
     unclaimedId: Long.UZERO,
     retries: 0,
     previousNonces: [],
+    ibcChannel: "",
+    ibcSequence: Long.UZERO,
+    ibcTimeout: Long.UZERO,
+    ibcRefundReason: "",
   };
 }
 
@@ -1397,6 +1465,18 @@ export const Ticket = {
       writer.uint64(v);
     }
     writer.ldelim();
+    if (message.ibcChannel !== "") {
+      writer.uint32(154).string(message.ibcChannel);
+    }
+    if (!message.ibcSequence.isZero()) {
+      writer.uint32(160).uint64(message.ibcSequence);
+    }
+    if (!message.ibcTimeout.isZero()) {
+      writer.uint32(168).uint64(message.ibcTimeout);
+    }
+    if (message.ibcRefundReason !== "") {
+      writer.uint32(178).string(message.ibcRefundReason);
+    }
     return writer;
   },
 
@@ -1529,6 +1609,34 @@ export const Ticket = {
           }
 
           break;
+        case 19:
+          if (tag !== 154) {
+            break;
+          }
+
+          message.ibcChannel = reader.string();
+          continue;
+        case 20:
+          if (tag !== 160) {
+            break;
+          }
+
+          message.ibcSequence = reader.uint64() as Long;
+          continue;
+        case 21:
+          if (tag !== 168) {
+            break;
+          }
+
+          message.ibcTimeout = reader.uint64() as Long;
+          continue;
+        case 22:
+          if (tag !== 178) {
+            break;
+          }
+
+          message.ibcRefundReason = reader.string();
+          continue;
       }
       if ((tag & 7) === 4 || tag === 0) {
         break;
@@ -1558,6 +1666,10 @@ export const Ticket = {
       previousNonces: Array.isArray(object?.previousNonces)
         ? object.previousNonces.map((e: any) => Long.fromValue(e))
         : [],
+      ibcChannel: isSet(object.ibcChannel) ? String(object.ibcChannel) : "",
+      ibcSequence: isSet(object.ibcSequence) ? Long.fromValue(object.ibcSequence) : Long.UZERO,
+      ibcTimeout: isSet(object.ibcTimeout) ? Long.fromValue(object.ibcTimeout) : Long.UZERO,
+      ibcRefundReason: isSet(object.ibcRefundReason) ? String(object.ibcRefundReason) : "",
     };
   },
 
@@ -1583,6 +1695,10 @@ export const Ticket = {
     } else {
       obj.previousNonces = [];
     }
+    message.ibcChannel !== undefined && (obj.ibcChannel = message.ibcChannel);
+    message.ibcSequence !== undefined && (obj.ibcSequence = (message.ibcSequence || Long.UZERO).toString());
+    message.ibcTimeout !== undefined && (obj.ibcTimeout = (message.ibcTimeout || Long.UZERO).toString());
+    message.ibcRefundReason !== undefined && (obj.ibcRefundReason = message.ibcRefundReason);
     return obj;
   },
 
@@ -1612,6 +1728,14 @@ export const Ticket = {
       : Long.UZERO;
     message.retries = object.retries ?? 0;
     message.previousNonces = object.previousNonces?.map((e) => Long.fromValue(e)) || [];
+    message.ibcChannel = object.ibcChannel ?? "";
+    message.ibcSequence = (object.ibcSequence !== undefined && object.ibcSequence !== null)
+      ? Long.fromValue(object.ibcSequence)
+      : Long.UZERO;
+    message.ibcTimeout = (object.ibcTimeout !== undefined && object.ibcTimeout !== null)
+      ? Long.fromValue(object.ibcTimeout)
+      : Long.UZERO;
+    message.ibcRefundReason = object.ibcRefundReason ?? "";
     return message;
   },
 };

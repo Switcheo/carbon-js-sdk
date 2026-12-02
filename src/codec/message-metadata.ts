@@ -17908,10 +17908,6 @@ export const EIP712Types: Record<string, Record<string, EIP712FieldDefinition[]>
         "type": "string"
       },
       {
-        "name": "enabled",
-        "type": "bool"
-      },
-      {
         "name": "relay_fee",
         "type": "string"
       }
@@ -17981,6 +17977,22 @@ export const EIP712Types: Record<string, Record<string, EIP712FieldDefinition[]>
       {
         "name": "previous_nonces",
         "type": "uint64[]"
+      },
+      {
+        "name": "ibc_channel",
+        "type": "string"
+      },
+      {
+        "name": "ibc_sequence",
+        "type": "uint64"
+      },
+      {
+        "name": "ibc_timeout",
+        "type": "uint64"
+      },
+      {
+        "name": "ibc_refund_reason",
+        "type": "string"
       }
     ],
     "UnclaimedDeposit": [
@@ -18178,6 +18190,23 @@ export const EIP712Types: Record<string, Record<string, EIP712FieldDefinition[]>
         "packageName": "/Switcheo.carbon.withdrawal"
       }
     ],
+    "QueryTicketByPacketRequest": [
+      {
+        "name": "channel",
+        "type": "string"
+      },
+      {
+        "name": "sequence",
+        "type": "uint64"
+      }
+    ],
+    "QueryTicketByPacketResponse": [
+      {
+        "name": "ticket",
+        "type": "Ticket",
+        "packageName": "/Switcheo.carbon.withdrawal"
+      }
+    ],
     "QueryTicketsRequest": [
       {
         "name": "address",
@@ -18334,10 +18363,6 @@ export const EIP712Types: Record<string, Record<string, EIP712FieldDefinition[]>
     ],
     "MsgUpdateTeamListResponse": [],
     "ExitUpdate": [
-      {
-        "name": "enabled",
-        "type": "bool"
-      },
       {
         "name": "relay_fee",
         "type": "string"
